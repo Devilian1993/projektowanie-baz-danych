@@ -11,7 +11,8 @@ SELECT 'Entry' AS activity_type,
 FROM params
 
 JOIN client ON client.client_id = params.client_id
-JOIN entry ON entry.account_id = client.account_id
+JOIN user_account ON user_account.client_id = client.client_id
+JOIN entry ON entry.account_id = user_account.account_id
 
 WHERE entry.result AND
       (params.ts_end IS NULL OR entry.entered_at <= params.ts_end) AND
