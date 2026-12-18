@@ -7,8 +7,10 @@ SELECT
 
 FROM client c
 
+LEFT JOIN user_account ua
+    ON ua.client_id = c.client_id
 LEFT JOIN entry e
-    ON e.account_id = c.account_id
+    ON e.account_id = ua.account_id
    AND e.result IS TRUE
 
 WHERE EXISTS (

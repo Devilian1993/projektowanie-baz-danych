@@ -89,3 +89,8 @@ docker compose down
 docker compose down -v
 docker compose up -d
 ```
+
+# Apply migration
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < ./sql/02_alter_account_role.sql
+```

@@ -38,22 +38,5 @@ services:
              python /app/insert.py"
     restart: "no"
 
-  db-alter:
-    image: postgres:16-alpine
-    container_name: proj-db-alter
-    depends_on:
-      python-runner:
-        condition: service_completed_successfully
-    environment:
-      PGHOST: db
-      PGPORT: 5432
-      PGDATABASE: ${POSTGRES_DB}
-      PGUSER: ${POSTGRES_USER}
-      PGPASSWORD: ${POSTGRES_PASSWORD}
-    volumes:
-      - ./sql/02_alter.sql:/sql/02_alter.sql:ro
-    command: ["psql", "-v", "ON_ERROR_STOP=1", "-f", "/sql/02_alter.sql"]
-    restart: "no"
-
 volumes:
   pgdata:
