@@ -3,6 +3,11 @@ WITH failed_attempts AS (
            ua.login,
            ua.email,
            ua.last_login_at,
+           ua.client_id,
+           ua.trainer_id,
+           ua.receptionist_id,
+           ua.technician_id,
+           ua.administrator_id,
            COUNT(*)             AS attempt_count,
            MIN(fl.attempted_at) AS first_attempt_at,
            MAX(fl.attempted_at) AS last_attempt_at
@@ -18,11 +23,11 @@ SELECT
     fa.login,
     fa.email,
     CASE
-        WHEN a.account_id  IS NOT NULL THEN 'administrator'
-        WHEN t.account_id  IS NOT NULL THEN 'trainer'
-        WHEN r.account_id  IS NOT NULL THEN 'receptionist'
-        WHEN te.account_id IS NOT NULL THEN 'technician'
-        WHEN c.account_id  IS NOT NULL THEN 'client'
+        WHEN fa.administrator_id IS NOT NULL THEN 'administrator'
+        WHEN fa.trainer_id       IS NOT NULL THEN 'trainer'
+        WHEN fa.receptionist_id  IS NOT NULL THEN 'receptionist'
+        WHEN fa.technician_id    IS NOT NULL THEN 'technician'
+        WHEN fa.client_id        IS NOT NULL THEN 'client'
         ELSE 'unlinked'
     END                                           AS role,
     COALESCE(c.first_name  || ' ' || c.last_name,
@@ -35,9 +40,9 @@ SELECT
     fa.first_attempt_at,
     fa.last_attempt_at
 FROM failed_attempts fa
-LEFT JOIN client        c  ON c.account_id  = fa.account_id
-LEFT JOIN trainer       t  ON t.account_id  = fa.account_id
-LEFT JOIN receptionist  r  ON r.account_id  = fa.account_id
-LEFT JOIN technician    te ON te.account_id = fa.account_id
-LEFT JOIN administrator a  ON a.account_id  = fa.account_id
+LEFT JOIN client        c  ON c.client_id        = fa.client_id
+LEFT JOIN trainer       t  ON t.trainer_id       = fa.trainer_id
+LEFT JOIN receptionist  r  ON r.receptionist_id  = fa.receptionist_id
+LEFT JOIN technician    te ON te.technician_id   = fa.technician_id
+LEFT JOIN administrator a  ON a.administrator_id = fa.administrator_id
 ORDER BY fa.attempt_count DESC, fa.last_attempt_at DESC;

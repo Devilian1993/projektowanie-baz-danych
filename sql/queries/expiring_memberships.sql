@@ -19,7 +19,7 @@ SELECT
     mp.end_date - CURRENT_DATE                   AS days_left
 FROM membership_period mp
 JOIN client       c  ON c.client_id   = mp.client_id
-JOIN user_account ua ON ua.account_id = c.account_id
+LEFT JOIN user_account ua ON ua.client_id = c.client_id
 WHERE mp.end_date BETWEEN CURRENT_DATE AND CURRENT_DATE + mp.days_ahead
   -- membership is paid
   AND EXISTS (
