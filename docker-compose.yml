@@ -9,7 +9,7 @@ services:
     ports:
       - "${POSTGRES_PORT}:5432"
     volumes:
-      - ./sql:/docker-entrypoint-initdb.d:ro
+      - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
@@ -36,6 +36,23 @@ services:
       sh -c "set -e;
              pip install --no-cache-dir -r requirements.txt;
              python /app/insert.py"
+    restart: "no"
+
+  db-alter:
+    image: postgres:16-alpine
+    container_name: proj-db-alter
+    depends_on:
+      python-runner:
+        condition: service_completed_successfully
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./sql/02_alter.sql:/sql/02_alter.sql:ro
+    command: ["psql", "-v", "ON_ERROR_STOP=1", "-f", "/sql/02_alter.sql"]
     restart: "no"
 
 volumes:
